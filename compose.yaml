@@ -1,0 +1,22 @@
+services:
+  app:
+    image: "${IMAGE_NAME:-ghcr.io/nikosters/arephysegeresultsreleased:latest}"
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      CHECK_INTERVAL_SECONDS: "${CHECK_INTERVAL_SECONDS:-300}"
+      REQUEST_TIMEOUT_SECONDS: "${REQUEST_TIMEOUT_SECONDS:-20}"
+      SOURCE_URL: "${SOURCE_URL:-https://www.ege.spb.ru/result/index.php?mode=ege2026&wave=1}"
+      TZ: Europe/Moscow
+    volumes:
+      - status-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  status-data:

@@ -55,10 +55,12 @@ def parse_status(html: bytes) -> tuple[bool, str | None]:
         subject = columns[0].get_text(" ", strip=True)
         publication = columns[1].get_text(" ", strip=True)
         if subject == SUBJECT:
-            if PUBLISHED_TEXT not in publication:
-                return False, None
-            published_at = publication.replace(PUBLISHED_TEXT, "", 1).strip()
-            return True, published_at or None
+            # A subject can occur more than once in the main period (reserve
+            # days, for example).  An unpublished occurrence must not hide a
+            # later occurrence whose results have already been published.
+            if PUBLISHED_TEXT in publication:
+                published_at = publication.replace(PUBLISHED_TEXT, "", 1).strip()
+                return True, published_at or None
 
     return False, None
 

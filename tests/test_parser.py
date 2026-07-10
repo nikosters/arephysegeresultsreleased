@@ -30,3 +30,12 @@ def test_subject_without_publication_marker_is_not_released() -> None:
         '<div class="row"><div>Физика</div><div>ожидается</div></div>'
     )
     assert parse_status(html) == (False, None)
+
+
+def test_released_when_later_subject_occurrence_is_published() -> None:
+    html = page(
+        '<div class="row"><div>Физика</div><div>ожидается</div></div>'
+        '<div class="row"><div>Физика</div>'
+        '<div>Результаты размещены 1 июля 2026</div></div>'
+    )
+    assert parse_status(html) == (True, "1 июля 2026")
